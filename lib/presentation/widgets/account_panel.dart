@@ -22,12 +22,12 @@ class AccountPanel extends StatelessWidget {
         if (!session.configured) ...[
           const Text('Firebase setup required'),
           const Text(
-            'Your vault is available locally. Configure Firebase to enable account sign-in and cloud synchronization.',
+            'You can use this vault offline. Set up Firebase to sign in and sync.',
           ),
         ] else if (account == null) ...[
           const Text('Guest mode'),
           const Text(
-            'Sign in to synchronize an account vault. Guest documents remain in the local guest vault.',
+            'Sign in to sync your account. Guest documents stay on this device.',
           ),
           const SizedBox(height: 12),
           FilledButton.icon(
@@ -78,7 +78,7 @@ class AccountPanel extends StatelessWidget {
       builder: (dialogContext) => AlertDialog(
         title: const Text('Sign out?'),
         content: const Text(
-          'This account vault stays on this device. Unsynced changes will remain available when you sign in again.',
+          'Your documents stay on this device. Sign back in to sync any pending changes.',
         ),
         actions: [
           TextButton(

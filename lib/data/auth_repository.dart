@@ -75,8 +75,7 @@ class AuthRepository {
 
   Future<void> signOut() => auth.signOut();
 
-  // The SDK owns authentication and token refresh. The encrypted copy is
-  // never used to authenticate a different user or bypass Firebase.
+  // Firebase handles sign-in and refresh. Secure storage holds a copy only.
   Future<bool> storeToken(User? user) async {
     if (auth.currentUser?.uid != user?.uid) return true;
     if (user == null) {

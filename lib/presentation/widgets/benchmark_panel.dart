@@ -21,7 +21,7 @@ class BenchmarkPanel extends StatelessWidget {
         const SizedBox(height: 8),
         if (sample == null)
           Text(
-            'No measurements available yet. Scan a page to measure all three stages.',
+            'Scan a page to see how long each stage takes.',
             style: theme.textTheme.bodyMedium,
           )
         else ...[
@@ -52,7 +52,7 @@ class BenchmarkPanel extends StatelessWidget {
           const SizedBox(height: 10),
         ],
         Text(
-          'Asset size excludes SDK code and native libraries. PSS is whole-app memory sampled before each stage and while the model is active; it is not isolated model RAM or peak memory. A negative change can occur when other memory is released.',
+          'Sizes exclude SDK code and native libraries. PSS measures memory across the app before each stage and while the model runs. It can drop as memory is released. These samples do not show peak or model-only usage.',
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),

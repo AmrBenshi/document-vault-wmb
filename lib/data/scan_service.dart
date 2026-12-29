@@ -65,16 +65,14 @@ Future<String?> classify(
     interpreter.getInputTensor(0).setTo(input.buffer);
     interpreter.invoke();
     await sampleWhileActive?.call();
-    return bestTopic(
-      Int8List.fromList(interpreter.getOutputTensor(0).data),
-      labels,
-    );
+    final scores = Int8List.fromList(interpreter.getOutputTensor(0).data);
+    return bestTopic(scores, labels);
   } finally {
     interpreter.close();
   }
 }
 
-/// Measure the work itself, excluding time spent collecting PSS samples.
+/// Pause the stage timer while Android samples process memory.
 Future<({T value, StageMeasurement measurement})> measureStage<T>(
   Future<T> Function(Future<void> Function() sampleWhileActive) operation, {
   BenchmarkService service = const BenchmarkService(),

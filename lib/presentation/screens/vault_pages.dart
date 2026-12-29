@@ -126,7 +126,7 @@ class _Collection extends StatelessWidget {
             description: categories
                 ? 'Create a category to group related documents.'
                 : vm.isSearching
-                ? 'Try searching for another word or phrase.'
+                ? 'Try a different word or phrase.'
                 : 'Create your first document and choose a category.',
           ),
         if (count > 0)

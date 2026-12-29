@@ -77,7 +77,7 @@ class _ScannerScreenState extends State<ScannerScreen> {
           ),
           const SizedBox(height: 20),
           const Text(
-            'Capture one page in good light or select a clear photo. Processing stays on this device.',
+            'Take a well-lit photo of one page or choose one from your gallery. Your phone processes the image locally.',
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),

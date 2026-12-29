@@ -1,22 +1,11 @@
-gradle-wrapper.jar
 /.gradle
 /captures/
-/gradlew
-/gradlew.bat
 /local.properties
 GeneratedPluginRegistrant.java
 .cxx/
 
-# Remember to never publicly share your keystore.
-# See https://flutter.dev/to/reference-keystore
+# Local signing and Firebase configuration
 key.properties
 **/*.keystore
 **/*.jks
-
-# Firebase project configuration is supplied by the project owner.
-/app/google-services.json
-
-# Keep the Gradle wrapper in the source repository.
-!gradlew
-!gradlew.bat
-!gradle/wrapper/gradle-wrapper.jar
+**/google-services.json

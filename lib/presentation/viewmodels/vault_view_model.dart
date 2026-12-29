@@ -16,8 +16,8 @@ class VaultViewModel extends ChangeNotifier {
   }
   final CategoryRepository _categories;
   final DocumentRepository _documents;
-  StreamSubscription<List<Category>>? _folders;
-  StreamSubscription<List<Document>>? _files;
+  StreamSubscription<List<Category>>? _categorySubscription;
+  StreamSubscription<List<Document>>? _documentSubscription;
   List<Category>? categories;
   List<Document>? documents;
   bool failed = false;
@@ -35,9 +35,10 @@ class VaultViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  // The complete list is kept in sync by the local database stream.
+  List<Document> get _allDocuments => documents ?? const <Document>[];
+
   List<Document> get visibleDocuments {
-    final entries = documents ?? const <Document>[];
+    final entries = _allDocuments;
     final term = _searchQuery.trim().toLowerCase();
     if (term.isEmpty) return entries;
     return entries
@@ -50,7 +51,7 @@ class VaultViewModel extends ChangeNotifier {
   }
 
   DashboardStatistics get statistics {
-    final entries = documents ?? const <Document>[];
+    final entries = _allDocuments;
     var scanCount = 0;
     var totalMs = 0;
     for (final document in entries) {
@@ -69,7 +70,7 @@ class VaultViewModel extends ChangeNotifier {
 
   Map<String, int> get documentsPerCategory {
     final counts = <String, int>{};
-    for (final document in documents ?? const <Document>[]) {
+    for (final document in _allDocuments) {
       counts.update(
         document.categoryId,
         (value) => value + 1,
@@ -80,17 +81,17 @@ class VaultViewModel extends ChangeNotifier {
   }
 
   void load() {
-    _folders?.cancel();
-    _files?.cancel();
+    _categorySubscription?.cancel();
+    _documentSubscription?.cancel();
     failed = false;
     categories = null;
     documents = null;
     notifyListeners();
-    _folders = _categories.watch().listen((items) {
+    _categorySubscription = _categories.watch().listen((items) {
       categories = items;
       notifyListeners();
     }, onError: _fail);
-    _files = _documents.watch().listen((items) {
+    _documentSubscription = _documents.watch().listen((items) {
       documents = items;
       notifyListeners();
     }, onError: _fail);
@@ -105,12 +106,13 @@ class VaultViewModel extends ChangeNotifier {
   String? validateName(String? value, Category? original) {
     final name = value?.trim() ?? '';
     if (name.isEmpty) return 'Enter a category name.';
-    if (categories == null || failed) {
+    final available = categories;
+    if (available == null || failed) {
       return 'Categories are unavailable. Try again.';
     }
-    if (categories!.any(
-      (c) =>
-          c.id != original?.id && c.title.toLowerCase() == name.toLowerCase(),
+    final normalizedName = name.toLowerCase();
+    if (available.any(
+      (c) => c.id != original?.id && c.title.toLowerCase() == normalizedName,
     )) {
       return 'This category already exists.';
     }
@@ -167,8 +169,8 @@ class VaultViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
-    _folders?.cancel();
-    _files?.cancel();
+    _categorySubscription?.cancel();
+    _documentSubscription?.cancel();
     super.dispose();
   }
 }
