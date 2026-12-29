@@ -1,0 +1,14 @@
+digraph Pipeline {
+  graph [rankdir=TB,bgcolor=white,pad=0.12,nodesep=0.18,ranksep=0.28];
+  node [shape=box,fontname="DejaVu Sans",fontsize=10,color=black,fontcolor=black,margin="0.13,0.08"];
+  edge [fontname="DejaVu Sans",fontsize=9,color=black];
+  A [label="Camera / Gallery"];
+  B [label="ML Kit Latin OCR\nExtract text and measure latency"];
+  C [label="ML Kit Language Identification\nLanguage code + confidence"];
+  D [label="LiteRT INT8 classifier\n153 binary features / 6 scores"];
+  E [label="Document Editor\nReview image, edit text, confirm or choose category"];
+  F [label="SQLite (local image path and metadata)\nStreams update Dashboard"];
+  G [label="Settings: size, tensor precision,\nlast latency and Android PSS samples"];
+  A -> B -> C -> D -> E -> F;
+  D -> G [style=dashed,label="Measurements"];
+}

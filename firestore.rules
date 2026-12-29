@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function owns(userId) {
+      return request.auth != null && request.auth.uid == userId;
+    }
+
+    function validMetadata(d) {
+      return d.title is string && d.title.size() > 0
+        && d.created_at is int && d.created_at >= 0
+        && d.updated_at is int && d.updated_at >= d.created_at
+        && d.is_deleted is bool;
+    }
+
+    function validCategory(d) {
+      return d.keys().hasAll(['title', 'color_hex', 'created_at', 'updated_at', 'is_deleted'])
+        && d.keys().hasOnly(['title', 'color_hex', 'created_at', 'updated_at', 'is_deleted'])
+        && validMetadata(d)
+        && d.color_hex is string
+        && d.color_hex.matches('^#[0-9a-fA-F]{6}$');
+    }
+
+    function validDocument(userId, d) {
+      return d.keys().hasAll(['title', 'category_id', 'extracted_text', 'language_code',
+          'inference_time_ms', 'created_at', 'updated_at', 'is_deleted'])
+        && d.keys().hasOnly(['title', 'category_id', 'extracted_text', 'language_code',
+          'inference_time_ms', 'created_at', 'updated_at', 'is_deleted'])
+        && validMetadata(d)
+        && d.category_id is string && d.category_id.matches('^[A-Za-z0-9_-]+$')
+        && d.extracted_text is string && d.language_code is string
+        && d.inference_time_ms is int && d.inference_time_ms >= 0
+        && exists(/databases/$(database)/documents/users/$(userId)/categories/$(d.category_id));
+    }
+
+    match /users/{userId}/categories/{categoryId} {
+      allow read: if owns(userId);
+      allow create: if owns(userId) && validCategory(request.resource.data);
+      allow update: if owns(userId) && validCategory(request.resource.data)
+        && request.resource.data.updated_at >= resource.data.updated_at;
+      allow delete: if false;
+    }
+
+    match /users/{userId}/documents/{docId} {
+      allow read: if owns(userId);
+      allow create: if owns(userId) && validDocument(userId, request.resource.data);
+      allow update: if owns(userId) && validDocument(userId, request.resource.data)
+        && request.resource.data.updated_at >= resource.data.updated_at;
+      allow delete: if false;
+    }
+  }
+}

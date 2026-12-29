@@ -1,0 +1,8 @@
+digraph ERD {
+  graph [rankdir=LR, bgcolor=white, pad=0.15, nodesep=0.4, ranksep=0.8];
+  node [shape=record,fontname="DejaVu Sans",fontsize=10,color=black,fontcolor=black];
+  edge [fontname="DejaVu Sans",fontsize=10,color=black];
+  C [label="{Categories|category_id : TEXT (PK)\ltitle : TEXT\lcolor_hex : TEXT\lcreated_at : INTEGER\lupdated_at : INTEGER\lis_synced : INTEGER\lis_deleted : INTEGER\l}"];
+  D [label="{Documents|doc_id : TEXT (PK)\lcategory_id : TEXT (FK)\ltitle : TEXT\lextracted_text : TEXT\llanguage_code : TEXT\linference_time_ms : INTEGER\limage_local_path : TEXT\lcreated_at : INTEGER\lupdated_at : INTEGER\lis_synced : INTEGER\lis_deleted : INTEGER\l}"];
+  C -> D [label="1 : N",arrowhead=crow,arrowtail=tee,dir=both];
+}
